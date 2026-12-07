@@ -11,17 +11,35 @@ PulseCheck is a small uptime monitor (API, worker, and PostgreSQL) used as a pre
 - **Observability & Operations:** OpenTelemetry to Application Insights, Log Analytics/KQL queries, SLO + Terraform alerts, runbooks, and two induced incident postmortems.
 
 ## Target Architecture
+```mermaid
+flowchart LR
+  subgraph AKS["AKS Cluster"]
+    GW["Gateway API"] --> API["API"]
+    API --> PG[("PostgreSQL (Private)")]
+    WK["Worker"] --> PG
+  end
 
-Developer -> GitHub Actions (OIDC) -> Container Registry & AKS Cluster (Gateway -> API, Worker -> PostgreSQL)
-                                           |-> Key Vault (CSI + Workload Identity)
-                                           |-> Azure Monitor (Log Analytics / Application Insights)
+  Dev["Developer"] -->|"PR & Merge"| GHA["GitHub Actions (OIDC)"]
+  GHA -->|"Push image"| ACR["Container Registry"]
+  GHA -->|"Helm deploy"| AKS
 
+  API -.->|"CSI + Workload ID"| KV["Key Vault"]
+  WK -.->|"CSI + Workload ID"| KV
+  AKS -->|"Logs, Metrics & Traces"| MON["Azure Monitor"]
+
+  TF["Terraform"] -.->|Provisions| GHA
+  TF -.->|Provisions| ACR
+  TF -.->|Provisions| AKS
+  TF -.->|Provisions| PG
+  TF -.->|Provisions| KV
+  TF -.->|Provisions| MON
+```
 All Azure resources are provisioned by Terraform.
 
 ## Roadmap & Status
 
-- [x] Phase 0 – Foundation (In progress)
-- [ ] Phase 1 – Application (Planned)
+- [x] Phase 0 – Foundation (Complete)
+- [ ] Phase 1 – Application (In progress)
 - [ ] Phase 2 – Terraform (Planned)
 - [ ] Phase 3 – CI/CD (Planned)
 - [ ] Phase 4 – Kubernetes (Planned)
