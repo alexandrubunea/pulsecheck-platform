@@ -1,3 +1,4 @@
+using PulseCheck.Shared;
 using Microsoft.EntityFrameworkCore;
 
 namespace app.api.Endpoints

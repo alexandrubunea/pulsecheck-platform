@@ -5,13 +5,14 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
+using PulseCheck.Shared;
 
 #nullable disable
 
-namespace PulseCheck.Api.Migrations
+namespace PulseCheck.Shared.Migrations
 {
     [DbContext(typeof(PulseDbContext))]
-    [Migration("20261212154243_InitialCreate")]
+    [Migration("20261212225451_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -24,7 +25,7 @@ namespace PulseCheck.Api.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("PulseCheck.Api.Models.Result", b =>
+            modelBuilder.Entity("PulseCheck.Shared.Models.Result", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -61,7 +62,7 @@ namespace PulseCheck.Api.Migrations
                     b.ToTable("checks", (string)null);
                 });
 
-            modelBuilder.Entity("PulseCheck.Api.Models.Target", b =>
+            modelBuilder.Entity("PulseCheck.Shared.Models.Target", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -90,9 +91,9 @@ namespace PulseCheck.Api.Migrations
                     b.ToTable("targets", (string)null);
                 });
 
-            modelBuilder.Entity("PulseCheck.Api.Models.Result", b =>
+            modelBuilder.Entity("PulseCheck.Shared.Models.Result", b =>
                 {
-                    b.HasOne("PulseCheck.Api.Models.Target", null)
+                    b.HasOne("PulseCheck.Shared.Models.Target", null)
                         .WithMany()
                         .HasForeignKey("TargetId")
                         .OnDelete(DeleteBehavior.Cascade)

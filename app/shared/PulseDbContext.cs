@@ -1,5 +1,7 @@
+namespace PulseCheck.Shared;
+
 using Microsoft.EntityFrameworkCore;
-using PulseCheck.Api.Models;
+using PulseCheck.Shared.Models;
 
 public sealed class PulseDbContext(DbContextOptions<PulseDbContext> options) : DbContext(options)
 {

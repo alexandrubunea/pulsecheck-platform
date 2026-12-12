@@ -1,6 +1,7 @@
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
+COPY ["shared/PulseCheck.Shared.csproj", "shared/"]
 COPY ["api/PulseCheck.Api.csproj", "api/"]
 RUN dotnet restore "api/PulseCheck.Api.csproj"
 

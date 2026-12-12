@@ -1,4 +1,5 @@
 using app.api.Endpoints;
+using PulseCheck.Shared;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);

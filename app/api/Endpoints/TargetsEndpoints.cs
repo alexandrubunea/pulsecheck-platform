@@ -1,5 +1,6 @@
+using PulseCheck.Shared;
+using PulseCheck.Shared.Models;
 using Microsoft.EntityFrameworkCore;
-using PulseCheck.Api.Models;
 
 namespace app.api.Endpoints
 {

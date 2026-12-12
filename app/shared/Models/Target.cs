@@ -1,4 +1,4 @@
-namespace PulseCheck.Api.Models;
+namespace PulseCheck.Shared.Models;
 
 public sealed class Target
 {
