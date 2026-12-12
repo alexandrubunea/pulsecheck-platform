@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using PulseCheck.Api.Models;
 
-public sealed class PulseDb(DbContextOptions<PulseDb> options) : DbContext(options)
+public sealed class PulseDbContext(DbContextOptions<PulseDbContext> options) : DbContext(options)
 {
     public DbSet<Target> Targets => Set<Target>();
     public DbSet<Result> CheckResults => Set<Result>();
@@ -30,7 +30,16 @@ public sealed class PulseDb(DbContextOptions<PulseDb> options) : DbContext(optio
                 b.Property(x => x.LatencyMilliseconds).HasColumnName("latency_ms");
                 b.Property(x => x.Success).HasColumnName("success");
                 b.Property(x => x.ErrorMessage).HasColumnName("error_message");
+
+                b.HasOne<Target>()
+                    .WithMany()
+                    .HasForeignKey(x => x.TargetId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                b.HasIndex(x => new { x.TargetId, x.CheckedAt });
             });
+
+
 
     }
 }
