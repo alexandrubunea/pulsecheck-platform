@@ -13,13 +13,6 @@ builder.Services.AddDbContext<PulseDbContext>(options => options.UseNpgsql(conne
 // Build the application
 var app = builder.Build();
 
-// Create database & apply migrations
-using (var scope = app.Services.CreateScope())
-{
-    var db = scope.ServiceProvider.GetRequiredService<PulseDbContext>();
-    await db.Database.MigrateAsync();
-}
-
 // ---- Minimal API ---- \\
 
 app.MapGroup("/api/targets").MapTargetsEndpoints();
@@ -29,3 +22,5 @@ app.MapGroup("/healthz").MapHealthzEndpoints();
 app.MapGet("/api/status", () => "OK");
 
 await app.RunAsync();
+
+public partial class Program { }
