@@ -15,6 +15,25 @@ services:
       timeout: 3s
       retries: 10
 
+  migrator:
+      image: mcr.microsoft.com/dotnet/sdk:10.0
+      working_dir: /src
+      volumes:
+        - .:/src
+        - nuget_cache:/root/.nuget/packages
+      depends_on:
+        db:
+          condition: service_healthy
+      environment:
+        ConnectionStrings__Pulse: "Host=db;Port=5432;Database=pulsecheck;Username=postgres;Password=postgres"
+      command: >
+        sh -c "dotnet tool install --global dotnet-ef --version 10.* &&
+              export PATH=\"$$PATH:/root/.dotnet/tools\" &&
+              dotnet restore api/PulseCheck.Api.csproj &&
+              dotnet ef database update --project shared/PulseCheck.Shared.csproj --startup-project api/PulseCheck.Api.csproj --no-build ||
+              dotnet ef database update --project shared/PulseCheck.Shared.csproj --startup-project api/PulseCheck.Api.csproj"
+      restart: "no"
+
   api:
     build:
       context: .
@@ -25,8 +44,9 @@ services:
     ports:
       - "127.0.0.1:8080:8080"
     depends_on:
-      db:
-        condition: service_healthy
+      migrator:
+        condition: service_completed_successfully
 
 volumes:
   db_data:
+  nuget_cache:
