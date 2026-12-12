@@ -40,8 +40,6 @@ public sealed class HealthAndStatusTests
         Assert.Equal(HttpStatusCode.ServiceUnavailable, (await client.GetAsync("/healthz/ready")).StatusCode);
     }
 
-    // /api/status este încă un stub (returnează "OK"); testăm doar că ruta răspunde.
-    // Testele pentru disponibilitate/latență 24h se adaugă când endpoint-ul e implementat.
     [Fact]
     public async Task Status_ReturnsOk()
     {
