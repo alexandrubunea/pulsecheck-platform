@@ -1,6 +1,7 @@
 using PulseCheck.Shared;
 using PulseCheck.Shared.Models;
 using Microsoft.EntityFrameworkCore;
+using PulseCheck.Shared.Utils;
 
 namespace app.api.Endpoints
 {
@@ -12,12 +13,14 @@ namespace app.api.Endpoints
             app.MapPost("/", async (CreateTargetRequest request, PulseDbContext dbContext, CancellationToken cancellationToken) =>
             {
                 // Input validation
-                if (string.IsNullOrWhiteSpace(request.Name) || string.IsNullOrWhiteSpace(request.Url) || request.IntervalInSeconds <= 0)
-                    return Results.BadRequest("Invalid input");
+                if (!UrlValidator.TryValidate(request.Url, out var urlError))
+                    return Results.BadRequest(urlError);
                 
-                // Validate URL format
-                if (!Uri.TryCreate(request.Url, UriKind.Absolute, out var uriResult) || (uriResult.Scheme != Uri.UriSchemeHttp && uriResult.Scheme != Uri.UriSchemeHttps))
-                    return Results.BadRequest("Invalid URL");
+                if (string.IsNullOrWhiteSpace(request.Name))
+                    return Results.BadRequest("Name is required.");
+                
+                if (request.IntervalInSeconds <= 0)
+                    return Results.BadRequest("Interval must be greater than 0.");
                 
                 var target = new Target
                 {
