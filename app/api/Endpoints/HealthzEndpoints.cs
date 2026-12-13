@@ -8,7 +8,7 @@ namespace app.api.Endpoints
         public static RouteGroupBuilder MapHealthzEndpoints(this RouteGroupBuilder app)
         {
             // Check if the process is active
-            app.MapGet("/live", async (PulseDbContext dbContext, CancellationToken cancellationToken) =>
+            app.MapGet("/live", async () =>
             {
                 return Results.Ok();
             });
