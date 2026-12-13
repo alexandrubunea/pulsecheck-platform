@@ -37,7 +37,7 @@ services:
   api:
     build:
       context: .
-      dockerfile: Dockerfile
+      dockerfile: api/Dockerfile
     environment:
       ASPNETCORE_URLS: "http://+:8080"
       ConnectionStrings__Pulse: "Host=db;Port=5432;Database=pulsecheck;Username=postgres;Password=postgres"
