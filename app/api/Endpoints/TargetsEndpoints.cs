@@ -28,7 +28,8 @@ namespace app.api.Endpoints
                     Name = request.Name.Trim(),
                     Url = request.Url.Trim(),
                     IntervalSeconds = request.IntervalInSeconds,
-                    CreatedAt = DateTime.UtcNow
+                    CreatedAt = DateTime.UtcNow,
+                    LastCheckedAt = DateTime.UtcNow
                 };
 
                 dbContext.Targets.Add(target);
