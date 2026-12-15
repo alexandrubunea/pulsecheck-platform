@@ -12,7 +12,7 @@ using PulseCheck.Shared;
 namespace PulseCheck.Shared.Migrations
 {
     [DbContext(typeof(PulseDbContext))]
-    [Migration("20261212225451_InitialCreate")]
+    [Migration("20261215175002_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -43,8 +43,8 @@ namespace PulseCheck.Shared.Migrations
                         .HasColumnType("bigint")
                         .HasColumnName("latency_ms");
 
-                    b.Property<long>("StatusCode")
-                        .HasColumnType("bigint")
+                    b.Property<int>("StatusCode")
+                        .HasColumnType("integer")
                         .HasColumnName("status_code");
 
                     b.Property<bool>("Success")
@@ -75,6 +75,9 @@ namespace PulseCheck.Shared.Migrations
                     b.Property<long>("IntervalSeconds")
                         .HasColumnType("bigint")
                         .HasColumnName("interval_seconds");
+
+                    b.Property<DateTime?>("LastCheckedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Name")
                         .IsRequired()

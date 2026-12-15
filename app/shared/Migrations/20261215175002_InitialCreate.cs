@@ -19,7 +19,8 @@ namespace PulseCheck.Shared.Migrations
                     Name = table.Column<string>(type: "character varying(120)", maxLength: 120, nullable: false),
                     Url = table.Column<string>(type: "character varying(2048)", maxLength: 2048, nullable: false),
                     interval_seconds = table.Column<long>(type: "bigint", nullable: false),
-                    created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
+                    created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    LastCheckedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -33,7 +34,7 @@ namespace PulseCheck.Shared.Migrations
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
                     target_id = table.Column<Guid>(type: "uuid", nullable: false),
                     checked_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    status_code = table.Column<long>(type: "bigint", nullable: false),
+                    status_code = table.Column<int>(type: "integer", nullable: false),
                     latency_ms = table.Column<long>(type: "bigint", nullable: false),
                     success = table.Column<bool>(type: "boolean", nullable: false),
                     error_message = table.Column<string>(type: "text", nullable: true)
