@@ -34,14 +34,8 @@ public static class UrlValidator
 
         return true;
     }
-
-    private static bool Fail(string message, out string? error)
-    {
-        error = message;
-        return false;
-    }
-
-    private static bool IsPublic(IPAddress ip)
+    
+    public static bool IsPublic(IPAddress ip)
     {
         if (ip.IsIPv4MappedToIPv6) ip = ip.MapToIPv4();
         if (IPAddress.IsLoopback(ip) || ip.Equals(IPAddress.Any) || ip.Equals(IPAddress.IPv6Any)) return false;
@@ -64,4 +58,11 @@ public static class UrlValidator
 
         return false;
     }
+
+    private static bool Fail(string message, out string? error)
+    {
+        error = message;
+        return false;
+    }
+
 }
