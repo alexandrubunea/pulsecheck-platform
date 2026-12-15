@@ -19,7 +19,64 @@ app.MapGroup("/api/targets").MapTargetsEndpoints();
 app.MapGroup("/healthz").MapHealthzEndpoints();
 
 // Returns the summary for the latest 24h period about latency and availability
-app.MapGet("/api/status", () => "OK");
+app.MapGet("/status", async (PulseDbContext db, CancellationToken ct) =>
+{
+    var since = DateTime.UtcNow.AddHours(-24);
+
+    var targets = await db.Targets
+        .AsNoTracking()
+        .Select(t => new { t.Id, t.Name, t.Url })
+        .ToListAsync(ct);
+
+    var groupedChecks = await db.CheckResults
+        .AsNoTracking()
+        .Where(r => r.CheckedAt >= since)
+        .GroupBy(r => r.TargetId)
+        .Select(g => new
+        {
+            TargetId = g.Key,
+            TotalChecks = g.Count(),
+            SuccessfulChecks = g.Count(r => r.Success),
+            AvgLatencyMs = g.Average(r => (double)r.LatencyMilliseconds)
+        })
+        .ToDictionaryAsync(x => x.TargetId, ct);
+
+    var summary = targets.Select(t =>
+    {
+        if (!groupedChecks.TryGetValue(t.Id, out var stats) || stats.TotalChecks == 0)
+        {
+            return new
+            {
+                targetId = t.Id,
+                name = t.Name,
+                url = t.Url,
+                windowHours = 24,
+                totalChecks = 0,
+                successfulChecks = 0,
+                uptimePercent = 0.0,
+                avgLatencyMs = (double?)null
+            };
+        }
+
+        return new
+        {
+            targetId = t.Id,
+            name = t.Name,
+            url = t.Url,
+            windowHours = 24,
+            totalChecks = stats.TotalChecks,
+            successfulChecks = stats.SuccessfulChecks,
+            uptimePercent = Math.Round(stats.SuccessfulChecks * 100.0 / stats.TotalChecks, 2),
+            avgLatencyMs = (double?)Math.Round(stats.AvgLatencyMs, 2)
+        };
+    });
+
+    return Results.Ok(new
+    {
+        generatedAtUtc = DateTime.UtcNow,
+        targets = summary
+    });
+});
 
 await app.RunAsync();
 
