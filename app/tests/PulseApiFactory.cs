@@ -7,7 +7,7 @@ using PulseCheck.Shared;
 
 namespace PulseCheck.Tests;
 
-public sealed class PulseApiFactory : WebApplicationFactory<Program>
+public sealed class PulseApiFactory : WebApplicationFactory<Api.Program>
 {
     static PulseApiFactory()
     {

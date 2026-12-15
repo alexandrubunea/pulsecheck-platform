@@ -3,7 +3,6 @@ using Microsoft.EntityFrameworkCore;
 using PulseCheck.Shared;
 using PulseCheck.Shared.Models;
 using PulseCheck.Shared.Utils;
-using PulseCheck.Worker;
 
 namespace PulseCheck.Tests;
 

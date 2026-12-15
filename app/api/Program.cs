@@ -10,6 +10,15 @@ var connectionString = builder.Configuration.GetConnectionString("Pulse")
 
 builder.Services.AddDbContext<PulseDbContext>(options => options.UseNpgsql(connectionString));
 
+// Logging
+builder.Logging.ClearProviders();
+builder.Logging.AddJsonConsole(options =>
+{
+    options.IncludeScopes = true;
+    options.TimestampFormat = "yyyy-MM-ddTHH:mm:ss.fffZ";
+    options.UseUtcTimestamp = true;
+});
+
 // Build the application
 var app = builder.Build();
 
@@ -19,7 +28,7 @@ app.MapGroup("/api/targets").MapTargetsEndpoints();
 app.MapGroup("/healthz").MapHealthzEndpoints();
 
 // Returns the summary for the latest 24h period about latency and availability
-app.MapGet("/status", async (PulseDbContext db, CancellationToken ct) =>
+app.MapGet("/api/status", async (PulseDbContext db, CancellationToken ct) =>
 {
     var since = DateTime.UtcNow.AddHours(-24);
 
@@ -80,4 +89,7 @@ app.MapGet("/status", async (PulseDbContext db, CancellationToken ct) =>
 
 await app.RunAsync();
 
-public partial class Program { }
+namespace PulseCheck.Api
+{
+    public partial class Program { }
+}

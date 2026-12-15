@@ -27,6 +27,15 @@ builder.Services.AddHealthChecks()
 
 builder.Services.AddHostedService<Worker>();
 
+// Logging
+builder.Logging.ClearProviders();
+builder.Logging.AddJsonConsole(options =>
+{
+    options.IncludeScopes = true;
+    options.TimestampFormat = "yyyy-MM-ddTHH:mm:ss.fffZ";
+    options.UseUtcTimestamp = true;
+});
+
 var app = builder.Build();
 
 app.MapHealthChecks("/healthz/live", new()
@@ -40,3 +49,8 @@ app.MapHealthChecks("/healthz/ready", new()
 });
 
 await app.RunAsync();
+
+namespace PulseCheck.Worker
+{
+    public partial class Program { }
+}
