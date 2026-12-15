@@ -1,6 +1,5 @@
 using Microsoft.EntityFrameworkCore;
 using PulseCheck.Shared;
-using PulseCheck.Shared.Models;
 
 public sealed class Worker : BackgroundService
 {
@@ -8,20 +7,24 @@ public sealed class Worker : BackgroundService
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly ILogger<Worker> _logger;
     private readonly TimeSpan _tickInterval = TimeSpan.FromSeconds(5);
+    private readonly WorkerHealthState _healthState;
 
     public Worker(
         IDbContextFactory<PulseDbContext> dbContextFactory,
         IHttpClientFactory httpClientFactory,
-        ILogger<Worker> logger)
+        ILogger<Worker> logger,
+        WorkerHealthState healthState)
     {
         _dbContextFactory = dbContextFactory;
         _httpClientFactory = httpClientFactory;
         _logger = logger;
+        _healthState = healthState;
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         await RunColdStartAsync(stoppingToken);
+        _healthState.ColdStartCompleted = true;
 
         using var timer = new PeriodicTimer(_tickInterval);
 
@@ -46,6 +49,8 @@ public sealed class Worker : BackgroundService
 
     private async Task ProcessDueTargetsAsync(CancellationToken stoppingToken)
     {
+        var tickSucceeded = true;
+
         await using var dbContext = await _dbContextFactory.CreateDbContextAsync(stoppingToken);
 
         var targets = await dbContext.Targets
@@ -86,6 +91,11 @@ public sealed class Worker : BackgroundService
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Unhandled error while checking target {TargetId} ({Url}).", target.Id, target.Url);
+                tickSucceeded = false;
+            }
+            finally
+            {
+                _healthState.LastTickSucceeded = tickSucceeded;
             }
         }
     }

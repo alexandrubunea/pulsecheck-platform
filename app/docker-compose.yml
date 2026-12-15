@@ -33,7 +33,26 @@ services:
               dotnet ef database update --project shared/PulseCheck.Shared.csproj --startup-project api/PulseCheck.Api.csproj --no-build ||
               dotnet ef database update --project shared/PulseCheck.Shared.csproj --startup-project api/PulseCheck.Api.csproj"
       restart: "no"
-
+  worker:
+    build:
+      context: .
+      dockerfile: worker/Dockerfile
+    environment:
+      ASPNETCORE_URLS: "http://+:8080"
+      ConnectionStrings__Pulse: "Host=db;Port=5432;Database=pulsecheck;Username=postgres;Password=postgres"
+    ports:
+      - "127.0.0.1:8081:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+      migrator:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/healthz/ready || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
   api:
     build:
       context: .
