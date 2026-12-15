@@ -23,8 +23,22 @@ public sealed class Worker : BackgroundService
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        await RunColdStartAsync(stoppingToken);
-        _healthState.ColdStartCompleted = true;
+        try
+        {
+            await RunColdStartAsync(stoppingToken);
+            _healthState.ColdStartCompleted = true;
+        }
+        catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+        {
+            _logger.LogInformation("Worker stopping during cold start.");
+            return;
+        }
+        catch (Exception ex)
+        {
+            _healthState.ColdStartCompleted = false;
+            _healthState.LastTickSucceeded = false;
+            _logger.LogError(ex, "Cold start failed; continuing to periodic loop.");
+        }
 
         using var timer = new PeriodicTimer(_tickInterval);
 
@@ -32,7 +46,19 @@ public sealed class Worker : BackgroundService
         {
             while (await timer.WaitForNextTickAsync(stoppingToken))
             {
-                await ProcessDueTargetsAsync(stoppingToken);
+                try
+                {
+                    await ProcessDueTargetsAsync(stoppingToken);
+                }
+                catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+                {
+                    throw;
+                }
+                catch (Exception ex)
+                {
+                    _healthState.LastTickSucceeded = false;
+                    _logger.LogError(ex, "Unhandled error during worker tick; will retry on next tick.");
+                }
             }
         }
         catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
@@ -64,6 +90,7 @@ public sealed class Worker : BackgroundService
 
         if (dueTargets.Count == 0)
         {
+            _healthState.LastTickSucceeded = true;
             return;
         }
 
@@ -93,10 +120,8 @@ public sealed class Worker : BackgroundService
                 _logger.LogError(ex, "Unhandled error while checking target {TargetId} ({Url}).", target.Id, target.Url);
                 tickSucceeded = false;
             }
-            finally
-            {
-                _healthState.LastTickSucceeded = tickSucceeded;
-            }
         }
+
+        _healthState.LastTickSucceeded = tickSucceeded;
     }
 }
