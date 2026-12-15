@@ -137,6 +137,10 @@ public static class MonitorHelper
             lookupResult.ErrorMessage = "Request timed out.";
             return lookupResult;
         }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
         catch (HttpRequestException ex)
         {
             lookupResult.ErrorMessage = ex.Message;

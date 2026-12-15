@@ -27,6 +27,7 @@
   <ItemGroup>
     <ProjectReference Include="..\shared\PulseCheck.Shared.csproj" />
     <ProjectReference Include="..\api\PulseCheck.Api.csproj" />
+    <ProjectReference Include="..\worker\PulseCheck.Worker.csproj" />
   </ItemGroup>
 
 </Project>
