@@ -1,14 +1,24 @@
 using app.api.Endpoints;
 using PulseCheck.Shared;
 using Microsoft.EntityFrameworkCore;
+using Azure.Monitor.OpenTelemetry.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Secrets
+builder.Configuration.AddKeyPerFile("/mnt/secrets", optional: true);
 
 // Database connection
 var connectionString = builder.Configuration.GetConnectionString("Pulse")
     ?? throw new InvalidOperationException("Connection string 'Pulse' not found.");
 
 builder.Services.AddDbContext<PulseDbContext>(options => options.UseNpgsql(connectionString));
+
+// OpenTelemetry
+if (!string.IsNullOrEmpty(builder.Configuration["APPLICATIONINSIGHTS_CONNECTION_STRING"]))
+{
+    builder.Services.AddOpenTelemetry().UseAzureMonitor();
+}
 
 // Logging
 builder.Logging.ClearProviders();

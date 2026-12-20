@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using System.Diagnostics.Metrics;
 using PulseCheck.Shared;
 
 public sealed class Worker : BackgroundService
@@ -8,17 +9,22 @@ public sealed class Worker : BackgroundService
     private readonly ILogger<Worker> _logger;
     private readonly TimeSpan _tickInterval = TimeSpan.FromSeconds(5);
     private readonly WorkerHealthState _healthState;
+    private readonly Counter<long> _checksCounter;
+    private readonly Histogram<double> _checkDurationHistogram;
 
     public Worker(
         IDbContextFactory<PulseDbContext> dbContextFactory,
         IHttpClientFactory httpClientFactory,
         ILogger<Worker> logger,
-        WorkerHealthState healthState)
+        WorkerHealthState healthState,
+        Meter meter)
     {
         _dbContextFactory = dbContextFactory;
         _httpClientFactory = httpClientFactory;
         _logger = logger;
         _healthState = healthState;
+        _checksCounter = meter.CreateCounter<long>("pulsecheck.checks");
+        _checkDurationHistogram = meter.CreateHistogram<double>("pulsecheck.check.duration", unit: "ms");
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -107,6 +113,9 @@ public sealed class Worker : BackgroundService
                     target.Url,
                     maxRedirects: 5,
                     cancellationToken: stoppingToken);
+
+                _checksCounter.Add(1, new KeyValuePair<string, object?>("success", lookupResult.Success));
+                _checkDurationHistogram.Record(lookupResult.LatencyMilliseconds);
 
                 await using var writeContext = await _dbContextFactory.CreateDbContextAsync(stoppingToken);
                 await MonitorHelper.LogAddressCheck(writeContext, target, lookupResult, stoppingToken);

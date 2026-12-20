@@ -1,4 +1,6 @@
 using Microsoft.EntityFrameworkCore;
+using System.Diagnostics.Metrics;
+using Azure.Monitor.OpenTelemetry.AspNetCore;
 using PulseCheck.Shared;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -26,6 +28,18 @@ builder.Services.AddHealthChecks()
     .AddCheck<WorkerReadyHealthCheck>("worker_ready", tags: ["ready"]);
 
 builder.Services.AddHostedService<Worker>();
+
+// OpenTelemetry
+var meter = new Meter("PulseCheck.Worker");
+builder.Services.AddSingleton(meter);
+
+builder.Services.AddOpenTelemetry()
+    .WithMetrics(metrics => metrics.AddMeter("PulseCheck.Worker"));
+
+if (!string.IsNullOrEmpty(builder.Configuration["APPLICATIONINSIGHTS_CONNECTION_STRING"]))
+{
+    builder.Services.AddOpenTelemetry().UseAzureMonitor();
+}
 
 // Logging
 builder.Logging.ClearProviders();
