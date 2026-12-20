@@ -1,0 +1,79 @@
+services:
+  db:
+    image: postgres:19.0
+    user: "999:999"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: pulsecheck
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql
+    tmpfs:
+      - /var/run/postgresql:rw,noexec,nosuid,size=64m
+      - /tmp:rw,noexec,nosuid,size=64m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d pulsecheck"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  migrator:
+      image: mcr.microsoft.com/dotnet/sdk:10.0
+      working_dir: /src
+      volumes:
+        - .:/src
+        - nuget_cache:/root/.nuget/packages
+      depends_on:
+        db:
+          condition: service_healthy
+      environment:
+        ConnectionStrings__Pulse: "Host=db;Port=5432;Database=pulsecheck;Username=postgres;Password=postgres"
+      command: >
+        sh -c "dotnet tool install --global dotnet-ef --version 10.* &&
+              export PATH=\"$$PATH:/root/.dotnet/tools\" &&
+              dotnet restore api/PulseCheck.Api.csproj &&
+              dotnet ef database update --project shared/PulseCheck.Shared.csproj --startup-project api/PulseCheck.Api.csproj --no-build ||
+              dotnet ef database update --project shared/PulseCheck.Shared.csproj --startup-project api/PulseCheck.Api.csproj"
+      restart: "no"
+  worker:
+    build:
+      context: .
+      dockerfile: worker/Dockerfile
+    environment:
+      ASPNETCORE_URLS: "http://+:8080"
+      ConnectionStrings__Pulse: "Host=db;Port=5432;Database=pulsecheck;Username=postgres;Password=postgres"
+    ports:
+      - "127.0.0.1:8081:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+      migrator:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/healthz/ready || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+  api:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    environment:
+      ASPNETCORE_URLS: "http://+:8080"
+      ConnectionStrings__Pulse: "Host=db;Port=5432;Database=pulsecheck;Username=postgres;Password=postgres"
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      migrator:
+        condition: service_completed_successfully
+
+volumes:
+  db_data:
+  nuget_cache:

@@ -39,8 +39,8 @@ All Azure resources are provisioned by Terraform.
 ## Roadmap & Status
 
 - [x] Phase 0 – Foundation (Complete)
-- [ ] Phase 1 – Application (In progress)
-- [ ] Phase 2 – Terraform (Planned)
+- [x] Phase 1 – Application (Complete)
+- [ ] Phase 2 – Terraform (In progress)
 - [ ] Phase 3 – CI/CD (Planned)
 - [ ] Phase 4 – Kubernetes (Planned)
 - [ ] Phase 5 – Identity, Secrets & Policy (Planned)
